@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 hex = "0.4.3"
+infer = "0.22.0"
 libmagic-rs = "0.12.10"
 serde = "1.0.230"
 serde_json = "1.0.157"
