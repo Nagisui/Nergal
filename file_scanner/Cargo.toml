@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+goblin = "0.10.7"
 hex = "0.4.3"
 infer = "0.22.0"
 libmagic-rs = "0.12.10"
