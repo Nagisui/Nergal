@@ -1,4 +1,5 @@
 #[derive(Debug)]
+#[allow(dead_code)]
 pub struct SectionInfo {
     pub name: String,
     pub virtual_size: u32,
@@ -7,12 +8,14 @@ pub struct SectionInfo {
     pub is_writable: bool,
 }
 
+#[allow(dead_code)]
 #[derive(Debug)]
 pub struct ImportInfo {
     pub dll: String,
     pub function: String,
 }
 
+#[allow(dead_code)]
 #[derive(Debug)]
 pub struct BinaryHeaders {
     pub format_h: String,
@@ -22,6 +25,7 @@ pub struct BinaryHeaders {
     pub imports: Vec<ImportInfo>,
 }
 
+#[allow(dead_code)]
 #[derive(Debug)]
 pub struct FileData {
     pub path: String,

@@ -1,4 +1,5 @@
 use crate::types::{BinaryHeaders, FileData, ImportInfo, SectionInfo};
+use goblin::elf64::section_header::{SHF_EXECINSTR, SHF_WRITE};
 use goblin::pe::section_table::{IMAGE_SCN_MEM_EXECUTE, IMAGE_SCN_MEM_WRITE};
 use libmagic_rs::MagicDatabase;
 use memmap2::Mmap;
@@ -107,14 +108,45 @@ fn get_header(file_path: &str) -> Result<Option<BinaryHeaders>, Box<dyn Error>> 
         }
 
         Ok(goblin::Object::Elf(elf)) => {
-            let mut sec_hdrs = Vec::new();
+
+            let mut sections = Vec::new();
             for sec in &elf.section_headers{
-                sec_hdrs.push(elf.shdr_strtab.get_at(sec.sh_name).unwrap_or("unknown").to_string());
+                let name = elf.shdr_strtab.get_at(sec.sh_name).unwrap_or("unknown").to_string();
+                let raw_size = if sec.sh_type == goblin::elf::section_header::SHT_NOBITS{0} else {sec.sh_size as u32};
+                let is_executable = sec.sh_flags & (SHF_EXECINSTR as u64) != 0;
+                let is_writable = sec.sh_flags & (SHF_WRITE as u64) != 0;
+                sections.push(SectionInfo{
+                    name,
+                    virtual_size: sec.sh_size as u32,
+                    raw_size,
+                    is_executable,
+                    is_writable,
+                });
             }
 
-            for
+            let mut imports = Vec::new();
+            let libs = if elf.libraries.is_empty() {String::from("unknown")} else {elf.libraries.join(", ")};
+            for imp in &elf.dynsyms{
+                if !imp.is_import(){continue;};
+                if let Some(func_name) = elf.dynstrtab.get_at(imp.st_name) {
+                    if !func_name.is_empty() {
+                        imports.push(ImportInfo {
+                            dll: libs.clone(),
+                            function: func_name.to_string(),
+                        });
+                    }
+                }
+            }
 
-            Ok(Some(Binar))
+            Ok(Some(BinaryHeaders {
+                format_h: if elf.is_64 {String::from("ELF32+")} else {String::from("ELF32")},
+                is_64bit: elf.is_64,
+                entry_point: elf.entry,
+                sections,
+                imports,
+            }))
+
+
         }
 
 
